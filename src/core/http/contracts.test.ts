@@ -174,4 +174,65 @@ describe('直播运营 HTTP 契约', () => {
     expect(streamerSchema.shape.tier.safeParse('A').success).toBe(true)
     expect(streamerSchema.shape.tier.safeParse('C').success).toBe(false)
   })
+
+  it('REQ-AIR-002：forceEnd 进入 ended 并记录 forceEnded', async () => {
+    const headers = await login()
+    await api('/airtimes/air_001/action', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ action: 'goLive' }),
+    })
+    const response = await api('/airtimes/air_001/action', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ action: 'forceEnd' }),
+    })
+    expect(response.status).toBe(200)
+    expect(airtimeSchema.parse(await response.json())).toMatchObject({
+      status: 'ended',
+      forceEnded: true,
+    })
+  })
+
+  it('REQ-STR-003：停用主播对已有排期执行开播返回 422', async () => {
+    const headers = await login()
+    const created = await api('/airtimes', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        streamerId: 'str_001',
+        title: '稍后停用再开播',
+        startsAt: '2026-12-12T10:00:00.000Z',
+        endsAt: '2026-12-12T11:00:00.000Z',
+      }),
+    })
+    const airtime = airtimeSchema.parse(await created.json())
+    expect(
+      (
+        await api(`/streamers/str_001`, {
+          method: 'PATCH',
+          headers,
+          body: JSON.stringify({ status: 'inactive' }),
+        })
+      ).status,
+    ).toBe(200)
+    const response = await api(`/airtimes/${airtime.id}/action`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ action: 'goLive' }),
+    })
+    expect(response.status).toBe(422)
+    expect(await response.json()).toMatchObject({ code: 'STREAMER_INACTIVE' })
+  })
+
+  it('REQ-AUTH-001：viewer 不能执行场次流转', async () => {
+    const viewer = await login('viewer@live-ops.test', 'View#Only02')
+    const response = await api('/airtimes/air_001/action', {
+      method: 'POST',
+      headers: viewer,
+      body: JSON.stringify({ action: 'goLive' }),
+    })
+    expect(response.status).toBe(403)
+    expect(await response.json()).toMatchObject({ code: 'FORBIDDEN' })
+  })
 })

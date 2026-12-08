@@ -30,3 +30,23 @@ test('观察员界面只读', async ({ page }) => {
   await expect(page.getByRole('button', { name: '新建场次' })).toHaveCount(0)
   await expect(page.getByText('只读').first()).toBeVisible()
 })
+
+test('并行 live 冲突时给出业务错误提示', async ({ page }) => {
+  await page.goto('/login')
+  await page.getByRole('button', { name: '管理员快捷登录' }).click()
+  await page.getByRole('link', { name: '场次' }).click()
+  await page.getByRole('button', { name: '开播' }).click()
+  await expect(page.getByText('直播中')).toBeVisible()
+
+  await page.getByRole('button', { name: '新建场次' }).click()
+  await page.getByLabel('主播').click()
+  await page.getByTitle('星河小队').click()
+  await page.getByLabel('标题').fill('第二场冲突专场')
+  await page.getByLabel('开始时间').fill('2026-12-11T13:00')
+  await page.getByLabel('结束时间').fill('2026-12-11T14:00')
+  await page.getByRole('button', { name: '创建' }).click()
+  await expect(page.getByText('第二场冲突专场')).toBeVisible()
+
+  await page.getByRole('button', { name: '开播' }).click()
+  await expect(page.getByText(/该主播已有直播中的场次|已有直播/)).toBeVisible()
+})

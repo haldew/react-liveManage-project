@@ -17,6 +17,5 @@
 
 - 复用边界：列表编排在第二模块落地后以 ADR 固化，不在首个模块提前抽象。
 - 契约先于页面：contract 提交先于 UI/业务页。
-- AGENTS/README 从初始化提交即写入主 3 Handoff + 副 4 Spec-Trace 表述。
 - 鉴权与主播页同提交落地，避免半截路由无法演示。
-- 提交时间按里程碑间隔约 15–30 分钟编排，贴近半日落地节奏。
+- 补充验证：`forceEnd` 写 `forceEnded`、停用主播开播 422、viewer 场次写 403；`check-spec` 孤儿 ID 负向测；handoff 脚本输出抽检；e2e 覆盖并行 live 冲突提示。

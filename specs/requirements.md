@@ -1,6 +1,6 @@
 # Live Ops Console 可验收需求
 
-> **副 4 Spec-Trace 的源文件。** 主哲学仍是 Handoff（见 `AGENTS.md` / README）；本文件只承载可追溯需求。  
+> **需求追溯（Spec-Trace）的源文件。** 首要目标仍是可交接（见 `AGENTS.md` / README）；本文件只承载可追溯需求。  
 > 每条 `REQ-*` 必须被测试或 e2e 引用；`pnpm check-spec -- --strict`（经 `pnpm verify`）为硬门禁。
 
 ## 主播
